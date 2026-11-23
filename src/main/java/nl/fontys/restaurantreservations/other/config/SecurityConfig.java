@@ -13,6 +13,12 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 @Configuration
 public class SecurityConfig {
 
+    private final CookieBearerTokenResolver cookieBearerTokenResolver;
+
+    public SecurityConfig(CookieBearerTokenResolver cookieBearerTokenResolver) {
+        this.cookieBearerTokenResolver = cookieBearerTokenResolver;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
@@ -28,7 +34,14 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .anyRequest().permitAll()
+                        .requestMatchers(HttpMethod.GET, "/apiv1/csrf").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/apiv1/users/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/apiv1/users").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .bearerTokenResolver(cookieBearerTokenResolver)
+                        .jwt(Customizer.withDefaults())
                 )
                 .build();
     }

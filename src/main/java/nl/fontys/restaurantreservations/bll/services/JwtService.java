@@ -19,10 +19,6 @@ public class JwtService {
 
     private final int duration = 10; //Should be shorter when refresh tokens are a thing
 
-    private JwtService() {
-        this.jwtEncoder = null;
-    }
-
     public JwtService(JwtEncoder jwtEncoder) {
         this.jwtEncoder = jwtEncoder;
     }
