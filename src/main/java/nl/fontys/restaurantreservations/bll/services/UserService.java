@@ -1,7 +1,6 @@
 package nl.fontys.restaurantreservations.bll.services;
 
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
-import nl.fontys.restaurantreservations.api.dtos.responses.user.AuthResponse;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.exceptions.InvalidCredentialsException;
 import nl.fontys.restaurantreservations.dal.interfaces.repo.UserRepository;
@@ -21,6 +20,18 @@ public class UserService {
     public UserService(UserRepository repo, JwtService jwtService) {
         this.repo = repo;
         this.jwtService = jwtService;
+    }
+
+    public ResponseEntity<ApiMessage> getUserById(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Id is required");
+        }
+
+        UserDomain domain = repo.findById(id).orElseThrow(() ->
+                new InvalidCredentialsException("Id is incorrect."));
+        domain.setPassword("CENSORED");
+
+        return ResponseEntityCreator.returnResponseEntity(200, "Account gotten successfully", domain);
     }
 
     public ResponseEntity<ApiMessage> createUser(UserDomain domain) {

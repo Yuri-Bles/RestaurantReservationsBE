@@ -11,7 +11,11 @@ import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/apiv1/users")
@@ -23,6 +27,12 @@ public class UserController {
     public UserController(UserService userService)
     {
         this.userService = userService;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiMessage> getCurrentUser(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));
+        return userService.getUserById(userId);
     }
 
     @PostMapping // Default url, will make customer
