@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
 
-    private UserDomainDTOMapper mapper = new UserDomainDTOMapper();
+    private final UserDomainDTOMapper mapper = new UserDomainDTOMapper();
 
     public UserController(UserService userService)
     {

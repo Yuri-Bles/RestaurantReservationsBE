@@ -5,6 +5,8 @@ import nl.fontys.restaurantreservations.api.dtos.responses.user.AuthResponse;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.exceptions.InvalidCredentialsException;
 import nl.fontys.restaurantreservations.dal.interfaces.repo.UserRepository;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -52,8 +54,11 @@ public class UserService {
         domain = dbDomain;
 
         String token = jwtService.generateToken(domain);
-        AuthResponse responseBody = new AuthResponse(token, "Bearer");
+        ResponseCookie cookie = jwtService.generateCookie(token);
 
-        return ResponseEntityCreator.returnResponseEntity(200, "Logged in successfully.", responseBody);
+        return ResponseEntity
+                .status(200)
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(new ApiMessage(200, "Logged in successfully", null));
     }
 }
