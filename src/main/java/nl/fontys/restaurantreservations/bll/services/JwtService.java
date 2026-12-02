@@ -32,6 +32,7 @@ public class JwtService {
                 .audience(List.of("restaurant-reservations-be"))
                 .issuedAt(now)
                 .expiresAt(now.plus(duration, ChronoUnit.HOURS))
+                .claim("role", userDomain.getRole().name())
                 .build();
 
         JwsHeader header = JwsHeader.with(
