@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -54,11 +55,22 @@ public class LoginTest {
 
         String accessToken = "test-access-token";
 
+        ResponseCookie cookie = ResponseCookie.from("jwt", accessToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(36000)
+                .sameSite("Strict")
+                .build();
+
         when(repo.findByEmail(input.getEmail()))
                 .thenReturn(Optional.of(dbUser));
 
         when(jwtService.generateToken(dbUser))
                 .thenReturn(accessToken);
+
+        when(jwtService.generateCookie(accessToken))
+                .thenReturn(cookie);
 
         // Act
         ResponseEntity<ApiMessage> actual = service.login(input);
