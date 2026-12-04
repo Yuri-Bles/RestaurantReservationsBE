@@ -4,6 +4,7 @@ import nl.fontys.restaurantreservations.api.controllers.TableController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.TableDTO;
 import nl.fontys.restaurantreservations.api.dtos.requests.table.CreateTableRequest;
+import nl.fontys.restaurantreservations.api.dtos.requests.table.UpdateTableRequest;
 import nl.fontys.restaurantreservations.api.mappers.TableDomainDTOMapper;
 import nl.fontys.restaurantreservations.bll.domains.TableDomain;
 import nl.fontys.restaurantreservations.bll.enums.TableStatus;
@@ -35,8 +36,8 @@ class TableTests
     @Mock
     private JPATableRepository repo;
 
-    private TableDomainDTOMapper apiMapper = new TableDomainDTOMapper();
-    private TableDomainEntityMapper dalMapper = new TableDomainEntityMapper();
+    private final TableDomainDTOMapper apiMapper = new TableDomainDTOMapper();
+    private final TableDomainEntityMapper dalMapper = new TableDomainEntityMapper();
     private TableController controller;
 
     @BeforeEach
@@ -123,6 +124,27 @@ class TableTests
 
         // Act
         ResponseEntity<?> response = controller.createTable(request);
+
+        // Assert
+        verify(repo).save(captor.capture());
+        assertEquals(expected, response);
+    }
+
+    @Test
+    void updateTable() {
+        // Arrange
+        UpdateTableRequest request = new UpdateTableRequest("T01", "T02",4, TableStatus.INACTIVE);
+        ArgumentCaptor<TableEntity> captor = ArgumentCaptor.forClass(TableEntity.class);
+        ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
+                200,
+                "Table successfully updated."
+        );
+
+        when(repo.findByTableNumberAndStatus(any(String.class), any(TableStatus.class)))
+                .thenReturn(Optional.of(new TableEntity("T01", 6, TableStatus.ACTIVE)));
+
+        // Act
+        ResponseEntity<?> response = controller.updateTable(request);
 
         // Assert
         verify(repo).save(captor.capture());
