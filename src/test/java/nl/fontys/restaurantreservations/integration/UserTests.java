@@ -4,7 +4,6 @@ import nl.fontys.restaurantreservations.api.controllers.UserController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.CreateUserRequest;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.LoginRequest;
-import nl.fontys.restaurantreservations.api.mappers.UserDomainDTOMapper;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.JwtService;
