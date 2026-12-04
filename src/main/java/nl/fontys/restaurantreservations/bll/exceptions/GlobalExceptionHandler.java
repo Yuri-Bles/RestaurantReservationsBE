@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleIllegalArgument(IllegalArgumentException ex) {
+    public ResponseEntity<ApiMessage> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntityCreator.returnResponseEntity(400, ex.getMessage());
     }
 
@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<?> handleNotFound(InvalidCredentialsException ex) {
+    public ResponseEntity<ApiMessage> handleNotFound(InvalidCredentialsException ex) {
         return ResponseEntityCreator.returnResponseEntity(401, ex.getMessage());
     }
 

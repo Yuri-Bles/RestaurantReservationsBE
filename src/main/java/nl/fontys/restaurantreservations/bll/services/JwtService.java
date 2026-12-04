@@ -6,7 +6,6 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
 
-import javax.swing.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -17,7 +16,7 @@ public class JwtService {
 
     private final JwtEncoder jwtEncoder;
 
-    private final int duration = 10; //Should be shorter when refresh tokens are a thing
+    private static final int duration = 10; //Should be shorter when refresh tokens are a thing
 
     public JwtService(JwtEncoder jwtEncoder) {
         this.jwtEncoder = jwtEncoder;
