@@ -4,6 +4,7 @@ import nl.fontys.restaurantreservations.api.controllers.TableController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.TableDTO;
 import nl.fontys.restaurantreservations.api.dtos.requests.table.CreateTableRequest;
+import nl.fontys.restaurantreservations.api.dtos.requests.table.DeleteTableRequest;
 import nl.fontys.restaurantreservations.api.dtos.requests.table.UpdateTableRequest;
 import nl.fontys.restaurantreservations.api.mappers.TableDomainDTOMapper;
 import nl.fontys.restaurantreservations.bll.domains.TableDomain;
@@ -145,6 +146,27 @@ class TableTests
 
         // Act
         ResponseEntity<?> response = controller.updateTable(request);
+
+        // Assert
+        verify(repo).save(captor.capture());
+        assertEquals(expected, response);
+    }
+
+    @Test
+    void deleteTable() {
+        // Arrange
+        DeleteTableRequest request = new DeleteTableRequest("T01");
+        ArgumentCaptor<TableEntity> captor = ArgumentCaptor.forClass(TableEntity.class);
+        ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
+                200,
+                "Table successfully removed."
+        );
+
+        when(repo.findByTableNumberAndStatus(any(String.class), any(TableStatus.class)))
+                .thenReturn(Optional.of(new TableEntity("T01", 6, TableStatus.ACTIVE)));
+
+        // Act
+        ResponseEntity<?> response = controller.deleteTable(request);
 
         // Assert
         verify(repo).save(captor.capture());
