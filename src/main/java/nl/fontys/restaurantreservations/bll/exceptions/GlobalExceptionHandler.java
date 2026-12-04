@@ -36,9 +36,19 @@ public class GlobalExceptionHandler {
         return ResponseEntityCreator.returnResponseEntity(400, "Validation failed.", errors);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> handleIllegalArgument(IllegalArgumentException ex) {
+        return ResponseEntityCreator.returnResponseEntity(400, ex.getMessage());
+    }
+
     @ExceptionHandler(TableNotFoundException.class)
     public ResponseEntity<ApiMessage> handleNotFound(TableNotFoundException ex) {
         return ResponseEntityCreator.returnResponseEntity(404, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<?> handleNotFound(InvalidCredentialsException ex) {
+        return ResponseEntityCreator.returnResponseEntity(401, ex.getMessage());
     }
 
     @ExceptionHandler(EmptyTableListException.class)

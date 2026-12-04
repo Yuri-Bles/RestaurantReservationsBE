@@ -29,6 +29,7 @@ services:
       - "8081:8080"
     environment:
       DB_URL: jdbc:postgresql://database:5432/RestaurantReservations
+      JWT_SECRET: ${JWT_SECRET}
     secrets:
       - source: app_db_username
         target: spring.datasource.username
