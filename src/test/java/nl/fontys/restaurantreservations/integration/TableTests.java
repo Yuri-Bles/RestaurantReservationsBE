@@ -1,0 +1,107 @@
+package nl.fontys.restaurantreservations.integration;
+
+import nl.fontys.restaurantreservations.api.controllers.TableController;
+import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
+import nl.fontys.restaurantreservations.api.dtos.TableDTO;
+import nl.fontys.restaurantreservations.api.mappers.TableDomainDTOMapper;
+import nl.fontys.restaurantreservations.bll.domains.TableDomain;
+import nl.fontys.restaurantreservations.bll.enums.TableStatus;
+import nl.fontys.restaurantreservations.bll.services.ResponseEntityCreator;
+import nl.fontys.restaurantreservations.bll.services.TableService;
+import nl.fontys.restaurantreservations.dal.entities.TableEntity;
+import nl.fontys.restaurantreservations.dal.interfaces.jpa.JPATableRepository;
+import nl.fontys.restaurantreservations.dal.mappers.TableDomainEntityMapper;
+import nl.fontys.restaurantreservations.dal.repositories.TableRepositoryImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class TableTests
+{
+    @Mock
+    private JPATableRepository repo;
+
+    private TableDomainDTOMapper apiMapper = new TableDomainDTOMapper();
+    private TableDomainEntityMapper dalMapper = new TableDomainEntityMapper();
+    private TableController controller;
+
+    @BeforeEach
+    void setUp() {
+        TableRepositoryImpl repo = new TableRepositoryImpl(this.repo, dalMapper);
+        TableService service = new TableService(repo);
+        controller = new TableController(service);
+    }
+
+    @Test
+    void getAllActiveTables()
+    {
+        // Arrange
+        TableEntity tableEntity1 = new TableEntity("T01", 4, TableStatus.ACTIVE);
+        TableEntity tableEntity2 = new TableEntity("T02", 6, TableStatus.ACTIVE);
+        TableEntity tableEntity3 = new TableEntity("T03", 6, TableStatus.ACTIVE);
+        TableDomain tableDomain1 = dalMapper.toDomain(tableEntity1);
+        TableDomain tableDomain2 = dalMapper.toDomain(tableEntity2);
+        TableDomain tableDomain3 = dalMapper.toDomain(tableEntity3);
+        TableDTO table1 = apiMapper.toDTO(tableDomain1);
+        TableDTO table2 = apiMapper.toDTO(tableDomain2);
+        TableDTO table3 = apiMapper.toDTO(tableDomain3);
+        List<TableEntity> repoReturn = List.of(tableEntity1, tableEntity2, tableEntity3);
+        List<TableDTO> dtos = List.of(table1, table2, table3);
+
+        ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
+                200,
+                "Got tables successfully",
+                dtos
+        );
+
+        when(repo.findAllByStatus(TableStatus.ACTIVE)).thenReturn(repoReturn);
+
+        // Act
+        ResponseEntity<?> response = controller.getAllActiveTables();
+
+        // Assert
+        assertEquals(expected, response);
+    }
+
+    @Test
+    void getAllExistingTables()
+    {
+        // Arrange
+        TableEntity tableEntity1 = new TableEntity("T01", 4, TableStatus.ACTIVE);
+        TableEntity tableEntity2 = new TableEntity("T02", 6, TableStatus.ACTIVE);
+        TableEntity tableEntity3 = new TableEntity("T03", 6, TableStatus.INACTIVE);
+        TableDomain tableDomain1 = dalMapper.toDomain(tableEntity1);
+        TableDomain tableDomain2 = dalMapper.toDomain(tableEntity2);
+        TableDomain tableDomain3 = dalMapper.toDomain(tableEntity3);
+        TableDTO table1 = apiMapper.toDTO(tableDomain1);
+        TableDTO table2 = apiMapper.toDTO(tableDomain2);
+        TableDTO table3 = apiMapper.toDTO(tableDomain3);
+        List<TableEntity> repoReturnActive = List.of(tableEntity1, tableEntity2);
+        List<TableEntity> repoReturnInactive = List.of(tableEntity3);
+        List<TableDTO> dtos = List.of(table1, table2, table3);
+
+        ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
+                200,
+                "Got tables successfully",
+                dtos
+        );
+
+        when(repo.findAllByStatus(TableStatus.ACTIVE)).thenReturn(repoReturnActive);
+        when(repo.findAllByStatus(TableStatus.INACTIVE)).thenReturn(repoReturnInactive);
+
+        // Act
+        ResponseEntity<?> response = controller.getAllExistingTables();
+
+        // Assert
+        assertEquals(expected, response);
+    }
+}
