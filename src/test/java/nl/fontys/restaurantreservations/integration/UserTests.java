@@ -5,6 +5,7 @@ import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.CreateUserRequest;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.LoginRequest;
 import nl.fontys.restaurantreservations.api.mappers.UserDomainDTOMapper;
+import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.JwtService;
 import nl.fontys.restaurantreservations.bll.services.ResponseEntityCreator;
@@ -55,6 +56,42 @@ class UserTests
         UserRepositoryImpl repo = new UserRepositoryImpl(this.repo, dalMapper);
         UserService service = new UserService(repo, jwtService);
         controller = new UserController(service);
+    }
+
+    @Test
+    void getCurrentUser() {
+        // Arrange
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "HS256")
+                .subject("1")
+                .build();
+
+        UserEntity userEntity = new UserEntity();
+        userEntity.setId(1L);
+        userEntity.setEmail("TestEmailX@gmail.com");
+        userEntity.setName("Test Name");
+        userEntity.setPassword(BCrypt.hashpw("TestPassword", BCrypt.gensalt()));
+        userEntity.setRole(UserRole.CUSTOMER);
+
+        UserDomain userDomain = dalMapper.toDomain(userEntity);
+
+        ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
+                200,
+                "Account gotten successfully",
+                userDomain
+        );
+
+        when(repo.findById(any(Long.class)))
+                .thenReturn(Optional.of(userEntity));
+
+        // Act
+        ResponseEntity<ApiMessage> response = controller.getCurrentUser(jwt);
+
+        // Assert
+        assert expected.getBody() != null && response.getBody() != null;
+
+        assertEquals(expected.getStatusCode(), response.getStatusCode());
+        assertEquals(expected.getBody().message(), response.getBody().message());
     }
 
     @Test
