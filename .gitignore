@@ -38,7 +38,3 @@ out/
 
 ### Secrets ###
 /secrets/
-
-### Environment variables ###
-.env
-.env.*

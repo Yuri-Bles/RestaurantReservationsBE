@@ -1,7 +1,6 @@
 package nl.fontys.restaurantreservations.bll.services;
 
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -23,9 +22,6 @@ public class JwtService {
     public JwtService(JwtEncoder jwtEncoder) {
         this.jwtEncoder = jwtEncoder;
     }
-
-    @Value("${cookie.secure}")
-    private boolean secure;
 
     public String generateToken(UserDomain userDomain) {
         Instant now = Instant.now();
@@ -49,7 +45,7 @@ public class JwtService {
     public ResponseCookie generateCookie(String token) {
         return ResponseCookie.from("jwt", token)
                 .httpOnly(true)
-                .secure(secure)
+                .secure(false)
                 .path("/")
                 .maxAge(Duration.ofHours(duration))
                 .sameSite("Lax")
