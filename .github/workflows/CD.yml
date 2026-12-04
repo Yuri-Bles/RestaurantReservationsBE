@@ -73,6 +73,7 @@ jobs:
 
   deploy:
     env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
       GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GHCR_USER: ${{ github.actor }}
       IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}

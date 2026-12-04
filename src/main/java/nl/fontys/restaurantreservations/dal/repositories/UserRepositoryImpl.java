@@ -23,8 +23,12 @@ public class UserRepositoryImpl implements UserRepository {
         this.mapper = mapper;
     }
 
-    public Optional<UserDomain> findByEmail(String email)
-    {
+    public Optional<UserDomain> findById(Long id) {
+        return jpaRepository.findById(id)
+                .map(mapper::toDomain);
+    }
+
+    public Optional<UserDomain> findByEmail(String email) {
         return jpaRepository.findByEmail(email)
                 .map(mapper::toDomain);
     }
