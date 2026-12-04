@@ -3,6 +3,7 @@ package nl.fontys.restaurantreservations.integration;
 import nl.fontys.restaurantreservations.api.controllers.TableController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.TableDTO;
+import nl.fontys.restaurantreservations.api.dtos.requests.table.CreateTableRequest;
 import nl.fontys.restaurantreservations.api.mappers.TableDomainDTOMapper;
 import nl.fontys.restaurantreservations.bll.domains.TableDomain;
 import nl.fontys.restaurantreservations.bll.enums.TableStatus;
@@ -15,13 +16,17 @@ import nl.fontys.restaurantreservations.dal.repositories.TableRepositoryImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,8 +47,7 @@ class TableTests
     }
 
     @Test
-    void getAllActiveTables()
-    {
+    void getAllActiveTables() {
         // Arrange
         TableEntity tableEntity1 = new TableEntity("T01", 4, TableStatus.ACTIVE);
         TableEntity tableEntity2 = new TableEntity("T02", 6, TableStatus.ACTIVE);
@@ -73,8 +77,7 @@ class TableTests
     }
 
     @Test
-    void getAllExistingTables()
-    {
+    void getAllExistingTables() {
         // Arrange
         TableEntity tableEntity1 = new TableEntity("T01", 4, TableStatus.ACTIVE);
         TableEntity tableEntity2 = new TableEntity("T02", 6, TableStatus.ACTIVE);
@@ -102,6 +105,27 @@ class TableTests
         ResponseEntity<?> response = controller.getAllExistingTables();
 
         // Assert
+        assertEquals(expected, response);
+    }
+
+    @Test
+    void createTable() {
+        // Arrange
+        CreateTableRequest request = new CreateTableRequest("T01", 4, TableStatus.ACTIVE);
+        ArgumentCaptor<TableEntity> captor = ArgumentCaptor.forClass(TableEntity.class);
+        ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
+                201,
+                "Table successfully created."
+        );
+
+        when(repo.findByTableNumberAndStatus(any(String.class), any(TableStatus.class)))
+                .thenReturn(Optional.empty());
+
+        // Act
+        ResponseEntity<?> response = controller.createTable(request);
+
+        // Assert
+        verify(repo).save(captor.capture());
         assertEquals(expected, response);
     }
 }
