@@ -3,7 +3,9 @@ package nl.fontys.restaurantreservations.integration;
 import nl.fontys.restaurantreservations.api.controllers.UserController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.CreateUserRequest;
+import nl.fontys.restaurantreservations.api.dtos.requests.user.LoginRequest;
 import nl.fontys.restaurantreservations.api.mappers.UserDomainDTOMapper;
+import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.JwtService;
 import nl.fontys.restaurantreservations.bll.services.ResponseEntityCreator;
 import nl.fontys.restaurantreservations.bll.services.UserService;
@@ -14,16 +16,20 @@ import nl.fontys.restaurantreservations.dal.repositories.UserRepositoryImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mindrot.jbcrypt.BCrypt;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -74,5 +80,43 @@ class UserTests
         // Assert
         verify(repo).save(captor.capture());
         assertEquals(expected, response);
+    }
+
+    @Test
+    void login() {
+        // Arrange
+        LoginRequest request = new LoginRequest("TestEmailX@gmail.com", "TestPassword");
+
+        UserEntity user = new UserEntity();
+        user.setId(1L);
+        user.setEmail("TestEmailX@gmail.com");
+        user.setName("Test Name");
+        user.setPassword(BCrypt.hashpw("TestPassword", BCrypt.gensalt()));
+        user.setRole(UserRole.CUSTOMER);
+
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "HS256")
+                .claim("sub", "1")
+                .build();
+        ResponseEntity<ApiMessage> expected = ResponseEntity
+                .status(200)
+                .body(new ApiMessage(200, "Logged in successfully", null));
+
+        when(repo.findByEmail(any(String.class)))
+                .thenReturn(Optional.of(user));
+
+        when(jwtEncoder.encode(any(JwtEncoderParameters.class)))
+                .thenReturn(jwt);
+
+        // Act
+        ResponseEntity<ApiMessage> response = controller.login(request);
+
+        // Assert
+        String cookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+
+        assertEquals(expected.getStatusCode(), response.getStatusCode());
+        assertEquals(expected.getBody(), response.getBody());
+        assertNotNull(cookie);
+        assertTrue(cookie.contains("jwt=test-token"));
     }
 }
