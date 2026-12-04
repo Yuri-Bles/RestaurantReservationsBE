@@ -4,7 +4,6 @@ import nl.fontys.restaurantreservations.api.controllers.UserController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.CreateUserRequest;
 import nl.fontys.restaurantreservations.api.dtos.requests.user.LoginRequest;
-import nl.fontys.restaurantreservations.api.mappers.UserDomainDTOMapper;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.JwtService;
@@ -47,14 +46,13 @@ class UserTests
     @InjectMocks
     private JwtService jwtService;
 
-    private final UserDomainDTOMapper apiMapper = new UserDomainDTOMapper();
     private final UserDomainEntityMapper dalMapper = new UserDomainEntityMapper();
     private UserController controller;
 
     @BeforeEach
     void setUp() {
-        UserRepositoryImpl repo = new UserRepositoryImpl(this.repo, dalMapper);
-        UserService service = new UserService(repo, jwtService);
+        UserRepositoryImpl repository = new UserRepositoryImpl(this.repo, dalMapper);
+        UserService service = new UserService(repository, jwtService);
         controller = new UserController(service);
     }
 
@@ -88,7 +86,8 @@ class UserTests
         ResponseEntity<ApiMessage> response = controller.getCurrentUser(jwt);
 
         // Assert
-        assert expected.getBody() != null && response.getBody() != null;
+        assertNotNull(expected.getBody());
+        assertNotNull(response.getBody());
 
         assertEquals(expected.getStatusCode(), response.getStatusCode());
         assertEquals(expected.getBody().message(), response.getBody().message());

@@ -1,28 +1,21 @@
 package nl.fontys.restaurantreservations.services.user;
 
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
-import nl.fontys.restaurantreservations.api.dtos.responses.user.AuthResponse;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.exceptions.InvalidCredentialsException;
 import nl.fontys.restaurantreservations.bll.services.JwtService;
 import nl.fontys.restaurantreservations.bll.services.PasswordService;
-import nl.fontys.restaurantreservations.bll.services.ResponseEntityCreator;
 import nl.fontys.restaurantreservations.bll.services.UserService;
 import nl.fontys.restaurantreservations.dal.repositories.UserRepositoryImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.JwtEncodingException;
 
 import java.util.Optional;
 

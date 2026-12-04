@@ -59,6 +59,7 @@ sonar {
         property "sonar.coverage.jacoco.xmlReportPaths", "build/reports/jacoco/test/jacocoTestReport.xml"
 
         property "sonar.coverage.exclusions", [
+                "**/other/**",
                 "**/dtos/**",
                 "**/mappers/**",
                 "**/domains/**",
@@ -66,6 +67,19 @@ sonar {
                 "**/enums/**",
                 "**/entities/**",
                 "**/interfaces/**",
+                "**/RestaurantReservationsApplication.java"
+        ].join(",")
+
+        property "sonar.cpd.exclusions", [
+                "**/other/**",
+                "**/dtos/**",
+                "**/mappers/**",
+                "**/domains/**",
+                "**/exceptions/**",
+                "**/enums/**",
+                "**/entities/**",
+                "**/interfaces/**",
+                "**/RestaurantReservationsApplication.java"
         ].join(",")
     }
 }

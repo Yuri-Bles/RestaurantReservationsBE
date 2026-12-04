@@ -43,8 +43,8 @@ class TableTests
 
     @BeforeEach
     void setUp() {
-        TableRepositoryImpl repo = new TableRepositoryImpl(this.repo, dalMapper);
-        TableService service = new TableService(repo);
+        TableRepositoryImpl repository = new TableRepositoryImpl(repo, dalMapper);
+        TableService service = new TableService(repository);
         controller = new TableController(service);
     }
 

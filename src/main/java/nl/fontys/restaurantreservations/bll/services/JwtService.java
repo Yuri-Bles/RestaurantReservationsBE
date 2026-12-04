@@ -6,7 +6,6 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
 
-import javax.swing.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -17,7 +16,7 @@ public class JwtService {
 
     private final JwtEncoder jwtEncoder;
 
-    private final int duration = 10; //Should be shorter when refresh tokens are a thing
+    private static final int DURATION = 10; //Should be shorter when refresh tokens are a thing
 
     public JwtService(JwtEncoder jwtEncoder) {
         this.jwtEncoder = jwtEncoder;
@@ -31,7 +30,7 @@ public class JwtService {
                 .issuer("restaurant-reservations-be")
                 .audience(List.of("restaurant-reservations-be"))
                 .issuedAt(now)
-                .expiresAt(now.plus(duration, ChronoUnit.HOURS))
+                .expiresAt(now.plus(DURATION, ChronoUnit.HOURS))
                 .claim("role", userDomain.getRole().name())
                 .build();
 
@@ -47,7 +46,7 @@ public class JwtService {
                 .httpOnly(true)
                 .secure(false)
                 .path("/")
-                .maxAge(Duration.ofHours(duration))
+                .maxAge(Duration.ofHours(DURATION))
                 .sameSite("Lax")
                 .build();
     }
