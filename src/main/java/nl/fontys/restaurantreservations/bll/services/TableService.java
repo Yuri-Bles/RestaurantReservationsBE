@@ -102,6 +102,7 @@ public class TableService
 
     private TableDomain getTableByTableNumber(String tableNumber)
     {
+        System.out.println(repo.findAllByStatus(TableStatus.ACTIVE));
         return repo.findByTableNumberAndStatus(tableNumber, TableStatus.ACTIVE).or(() ->
                 repo.findByTableNumberAndStatus(tableNumber, TableStatus.INACTIVE)).orElseThrow(() ->
                 new TableNotFoundException("Table doesn't exist")

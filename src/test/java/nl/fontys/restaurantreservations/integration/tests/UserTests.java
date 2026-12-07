@@ -1,4 +1,4 @@
-package nl.fontys.restaurantreservations.integration;
+package nl.fontys.restaurantreservations.integration.tests;
 
 import nl.fontys.restaurantreservations.api.controllers.UserController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;

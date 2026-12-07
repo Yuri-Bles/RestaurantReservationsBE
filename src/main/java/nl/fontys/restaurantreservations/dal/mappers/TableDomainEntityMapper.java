@@ -5,6 +5,9 @@ import nl.fontys.restaurantreservations.dal.entities.TableEntity;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
+import java.util.List;
+
 @Component
 public class TableDomainEntityMapper {
     public TableDomain toDomain(TableEntity entity) {
@@ -16,6 +19,15 @@ public class TableDomainEntityMapper {
         );
     }
 
+    public List<TableDomain> listToDomain(List<TableEntity> entities) {
+        List<TableDomain> domains = new java.util.ArrayList<>(Collections.emptyList());
+        for (TableEntity entity : entities)
+        {
+            domains.add(toDomain(entity));
+        }
+        return domains;
+    }
+
     public TableEntity toEntity(TableDomain domain) {
         TableEntity entity = new TableEntity();
 
@@ -25,5 +37,14 @@ public class TableDomainEntityMapper {
         entity.setStatus(domain.getStatus());
 
         return entity;
+    }
+
+    public List<TableEntity> listToEntity(List<TableDomain> domains) {
+        List<TableEntity> entities = new java.util.ArrayList<>(Collections.emptyList());
+        for (TableDomain domain : domains)
+        {
+            entities.add(toEntity(domain));
+        }
+        return entities;
     }
 }

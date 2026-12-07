@@ -1,5 +1,6 @@
-package nl.fontys.restaurantreservations.integration;
+package nl.fontys.restaurantreservations.integration.tests;
 
+import jakarta.transaction.Transactional;
 import nl.fontys.restaurantreservations.api.controllers.TableController;
 import nl.fontys.restaurantreservations.api.dtos.ApiMessage;
 import nl.fontys.restaurantreservations.api.dtos.TableDTO;
@@ -15,27 +16,29 @@ import nl.fontys.restaurantreservations.dal.entities.TableEntity;
 import nl.fontys.restaurantreservations.dal.interfaces.jpa.JPATableRepository;
 import nl.fontys.restaurantreservations.dal.mappers.TableDomainEntityMapper;
 import nl.fontys.restaurantreservations.dal.repositories.TableRepositoryImpl;
+import nl.fontys.restaurantreservations.integration.seeders.TableSeeder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.ActiveProfiles;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 class TableTests
 {
-    @Mock
+    @Autowired
     private JPATableRepository repo;
+
+    @Autowired
+    private TableSeeder seeder;
 
     private final TableDomainDTOMapper apiMapper = new TableDomainDTOMapper();
     private final TableDomainEntityMapper dalMapper = new TableDomainEntityMapper();
@@ -46,30 +49,25 @@ class TableTests
         TableRepositoryImpl repository = new TableRepositoryImpl(repo, dalMapper);
         TableService service = new TableService(repository);
         controller = new TableController(service);
+
+        seeder.seed();
+        repo.flush();
     }
 
     @Test
     void getAllActiveTables() {
         // Arrange
-        TableEntity tableEntity1 = new TableEntity("T01", 4, TableStatus.ACTIVE);
-        TableEntity tableEntity2 = new TableEntity("T02", 6, TableStatus.ACTIVE);
-        TableEntity tableEntity3 = new TableEntity("T03", 6, TableStatus.ACTIVE);
-        TableDomain tableDomain1 = dalMapper.toDomain(tableEntity1);
-        TableDomain tableDomain2 = dalMapper.toDomain(tableEntity2);
-        TableDomain tableDomain3 = dalMapper.toDomain(tableEntity3);
-        TableDTO table1 = apiMapper.toDTO(tableDomain1);
-        TableDTO table2 = apiMapper.toDTO(tableDomain2);
-        TableDTO table3 = apiMapper.toDTO(tableDomain3);
-        List<TableEntity> repoReturn = List.of(tableEntity1, tableEntity2, tableEntity3);
-        List<TableDTO> dtos = List.of(table1, table2, table3);
+        List<TableDTO> dtos = new ArrayList<>();
+        dtos.add(new TableDTO("S01", 4, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S02", 6, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S07", 10, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S08", 8, TableStatus.ACTIVE));
 
         ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
                 200,
                 "Got tables successfully",
                 dtos
         );
-
-        when(repo.findAllByStatus(TableStatus.ACTIVE)).thenReturn(repoReturn);
 
         // Act
         ResponseEntity<?> response = controller.getAllActiveTables();
@@ -81,27 +79,19 @@ class TableTests
     @Test
     void getAllExistingTables() {
         // Arrange
-        TableEntity tableEntity1 = new TableEntity("T01", 4, TableStatus.ACTIVE);
-        TableEntity tableEntity2 = new TableEntity("T02", 6, TableStatus.ACTIVE);
-        TableEntity tableEntity3 = new TableEntity("T03", 6, TableStatus.INACTIVE);
-        TableDomain tableDomain1 = dalMapper.toDomain(tableEntity1);
-        TableDomain tableDomain2 = dalMapper.toDomain(tableEntity2);
-        TableDomain tableDomain3 = dalMapper.toDomain(tableEntity3);
-        TableDTO table1 = apiMapper.toDTO(tableDomain1);
-        TableDTO table2 = apiMapper.toDTO(tableDomain2);
-        TableDTO table3 = apiMapper.toDTO(tableDomain3);
-        List<TableEntity> repoReturnActive = List.of(tableEntity1, tableEntity2);
-        List<TableEntity> repoReturnInactive = List.of(tableEntity3);
-        List<TableDTO> dtos = List.of(table1, table2, table3);
+        List<TableDTO> dtos = new ArrayList<>();
+        dtos.add(new TableDTO("S01", 4, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S02", 6, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S07", 10, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S08", 8, TableStatus.ACTIVE));
+        dtos.add(new TableDTO("S03", 4, TableStatus.INACTIVE));
+        dtos.add(new TableDTO("S04", 6, TableStatus.INACTIVE));
 
         ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
                 200,
                 "Got tables successfully",
                 dtos
         );
-
-        when(repo.findAllByStatus(TableStatus.ACTIVE)).thenReturn(repoReturnActive);
-        when(repo.findAllByStatus(TableStatus.INACTIVE)).thenReturn(repoReturnInactive);
 
         // Act
         ResponseEntity<?> response = controller.getAllExistingTables();
@@ -114,62 +104,47 @@ class TableTests
     void createTable() {
         // Arrange
         CreateTableRequest request = new CreateTableRequest("T01", 4, TableStatus.ACTIVE);
-        ArgumentCaptor<TableEntity> captor = ArgumentCaptor.forClass(TableEntity.class);
         ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
                 201,
                 "Table successfully created."
         );
 
-        when(repo.findByTableNumberAndStatus(any(String.class), any(TableStatus.class)))
-                .thenReturn(Optional.empty());
-
         // Act
         ResponseEntity<?> response = controller.createTable(request);
 
         // Assert
-        verify(repo).save(captor.capture());
         assertEquals(expected, response);
     }
 
     @Test
     void updateTable() {
         // Arrange
-        UpdateTableRequest request = new UpdateTableRequest("T01", "T02",4, TableStatus.INACTIVE);
-        ArgumentCaptor<TableEntity> captor = ArgumentCaptor.forClass(TableEntity.class);
+        UpdateTableRequest request = new UpdateTableRequest("S01", "T02",4, TableStatus.INACTIVE);
         ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
                 200,
                 "Table successfully updated."
         );
 
-        when(repo.findByTableNumberAndStatus(any(String.class), any(TableStatus.class)))
-                .thenReturn(Optional.of(new TableEntity("T01", 6, TableStatus.ACTIVE)));
-
         // Act
         ResponseEntity<?> response = controller.updateTable(request);
 
         // Assert
-        verify(repo).save(captor.capture());
         assertEquals(expected, response);
     }
 
     @Test
     void deleteTable() {
         // Arrange
-        DeleteTableRequest request = new DeleteTableRequest("T01");
-        ArgumentCaptor<TableEntity> captor = ArgumentCaptor.forClass(TableEntity.class);
+        DeleteTableRequest request = new DeleteTableRequest("S01");
         ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
                 200,
                 "Table successfully removed."
         );
 
-        when(repo.findByTableNumberAndStatus(any(String.class), any(TableStatus.class)))
-                .thenReturn(Optional.of(new TableEntity("T01", 6, TableStatus.ACTIVE)));
-
         // Act
         ResponseEntity<?> response = controller.deleteTable(request);
 
         // Assert
-        verify(repo).save(captor.capture());
         assertEquals(expected, response);
     }
 }

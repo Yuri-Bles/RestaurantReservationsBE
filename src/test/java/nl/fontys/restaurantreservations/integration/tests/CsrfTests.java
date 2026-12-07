@@ -1,4 +1,4 @@
-package nl.fontys.restaurantreservations.integration;
+package nl.fontys.restaurantreservations.integration.tests;
 
 import nl.fontys.restaurantreservations.api.controllers.CsrfController;
 import org.junit.jupiter.api.BeforeEach;
