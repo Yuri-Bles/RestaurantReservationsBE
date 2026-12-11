@@ -20,6 +20,17 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
+    public UserEntity() {
+
+    }
+
+    public UserEntity(String email, String name, String password, UserRole role) {
+        this.email = email;
+        this.name = name;
+        this.password = password;
+        this.role = role;
+    }
+
     //Getters
     public Long getId() {
         return id;
