@@ -1,37 +1,50 @@
 package nl.fontys.restaurantreservations.integration.tests;
 
-import nl.fontys.restaurantreservations.api.controllers.CsrfController;
+import jakarta.transaction.Transactional;
+import nl.fontys.restaurantreservations.bll.domains.UserDomain;
+import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.ResponseEntity;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@Transactional
 class CsrfTests {
+    @Autowired
+    private MockMvc mockMvc;
 
-    private CsrfController controller;
+    private static final int BCRYPT_COST = 12;
+    private UserDomain user;
 
     @BeforeEach
     void setUp() {
-        controller = new CsrfController();
+        String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));
+        user = new UserDomain(1L, "TestEmail2@gmail.com", "Test Name", hashedPassword, UserRole.EMPLOYEE);
     }
 
     @Test
-    void getCsrfToken() {
-
+    void getCsrfToken() throws Exception {
         // Arrange
-        ResponseEntity<Void> expected =
-                ResponseEntity.noContent().build();
 
-        // Act
-        ResponseEntity<Void> response = controller.getCsrfToken();
-
-        // Assert
-        assertEquals(expected.getStatusCode(), response.getStatusCode());
-        assertNull(response.getBody());
+        // Act & Assert
+        mockMvc.perform(get("/apiv1/csrf")
+                        .with(jwt().jwt(token ->
+                                        token.subject(user.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(status().isNoContent());
     }
 }

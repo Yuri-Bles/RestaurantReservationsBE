@@ -37,7 +37,6 @@ class TableTests
     private TableSeeder seeder;
 
     private static final int BCRYPT_COST = 12;
-
     private UserDomain user;
 
     @BeforeEach
