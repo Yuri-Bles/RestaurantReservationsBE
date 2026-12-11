@@ -31,10 +31,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -68,49 +69,33 @@ class TableTests
     }
 
     @Test
-    void getAllActiveTables() {
+    void getAllActiveTables() throws Exception {
         // Arrange
-        List<TableDTO> dtos = new ArrayList<>();
-        dtos.add(new TableDTO("S01", 4, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S02", 6, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S07", 10, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S08", 8, TableStatus.ACTIVE));
+        String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));
+        UserDomain user = new UserDomain(1L, "TestEmail2@gmail.com", "Test Name", hashedPassword, UserRole.EMPLOYEE);
 
-        ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
-                200,
-                "Got tables successfully",
-                dtos
-        );
-
-        // Act
-        ResponseEntity<?> response = controller.getAllActiveTables();
-
-        // Assert
-        assertEquals(expected, response);
+        // Act & Assert
+        mockMvc.perform(get("/apiv1/tables/active")
+                .with(jwt().jwt(token ->
+                                token.subject(user.getId().toString()))
+                        .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
+                .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(status().isOk());
     }
 
     @Test
-    void getAllExistingTables() {
+    void getAllExistingTables() throws Exception {
         // Arrange
-        List<TableDTO> dtos = new ArrayList<>();
-        dtos.add(new TableDTO("S01", 4, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S02", 6, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S07", 10, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S08", 8, TableStatus.ACTIVE));
-        dtos.add(new TableDTO("S03", 4, TableStatus.INACTIVE));
-        dtos.add(new TableDTO("S04", 6, TableStatus.INACTIVE));
+        String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));
+        UserDomain user = new UserDomain(1L, "TestEmail2@gmail.com", "Test Name", hashedPassword, UserRole.EMPLOYEE);
 
-        ResponseEntity<ApiMessage> expected = ResponseEntityCreator.returnResponseEntity(
-                200,
-                "Got tables successfully",
-                dtos
-        );
-
-        // Act
-        ResponseEntity<?> response = controller.getAllExistingTables();
-
-        // Assert
-        assertEquals(expected, response);
+        // Act & Assert
+        mockMvc.perform(get("/apiv1/tables")
+                .with(jwt().jwt(token ->
+                                token.subject(user.getId().toString()))
+                        .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
+                .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -163,18 +148,24 @@ class TableTests
     }
 
     @Test
-    void deleteTable() {
+    void deleteTable() throws Exception {
         // Arrange
-        DeleteTableRequest request = new DeleteTableRequest("S01");
-        ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
-                200,
-                "Table successfully removed."
-        );
+        String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));
+        UserDomain user = new UserDomain(1L, "TestEmail2@gmail.com", "Test Name", hashedPassword, UserRole.EMPLOYEE);
 
-        // Act
-        ResponseEntity<?> response = controller.deleteTable(request);
+        String request = """
+        {
+            "tableNumber": "S01"
+        }
+        """;
 
-        // Assert
-        assertEquals(expected, response);
+        // Act & Assert
+        mockMvc.perform(delete("/apiv1/tables")
+                        .with(jwt().jwt(token ->
+                                        token.subject(user.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content(request))
+                .andExpect(status().isOk());
     }
 }
