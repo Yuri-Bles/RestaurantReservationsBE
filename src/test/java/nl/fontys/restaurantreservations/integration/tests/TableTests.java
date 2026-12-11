@@ -7,42 +7,55 @@ import nl.fontys.restaurantreservations.api.dtos.TableDTO;
 import nl.fontys.restaurantreservations.api.dtos.requests.table.CreateTableRequest;
 import nl.fontys.restaurantreservations.api.dtos.requests.table.DeleteTableRequest;
 import nl.fontys.restaurantreservations.api.dtos.requests.table.UpdateTableRequest;
-import nl.fontys.restaurantreservations.api.mappers.TableDomainDTOMapper;
-import nl.fontys.restaurantreservations.bll.domains.TableDomain;
+import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.TableStatus;
+import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.ResponseEntityCreator;
 import nl.fontys.restaurantreservations.bll.services.TableService;
-import nl.fontys.restaurantreservations.dal.entities.TableEntity;
 import nl.fontys.restaurantreservations.dal.interfaces.jpa.JPATableRepository;
 import nl.fontys.restaurantreservations.dal.mappers.TableDomainEntityMapper;
 import nl.fontys.restaurantreservations.dal.repositories.TableRepositoryImpl;
 import nl.fontys.restaurantreservations.integration.seeders.TableSeeder;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
+import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@AutoConfigureMockMvc
 @Transactional
 class TableTests
 {
+    @Autowired
+    private MockMvc mockMvc;
+
     @Autowired
     private JPATableRepository repo;
 
     @Autowired
     private TableSeeder seeder;
 
-    private final TableDomainDTOMapper apiMapper = new TableDomainDTOMapper();
     private final TableDomainEntityMapper dalMapper = new TableDomainEntityMapper();
     private TableController controller;
+
+    private static final int BCRYPT_COST = 12;
 
     @BeforeEach
     void setUp() {
@@ -101,35 +114,52 @@ class TableTests
     }
 
     @Test
-    void createTable() {
+    void createTable() throws Exception {
         // Arrange
-        CreateTableRequest request = new CreateTableRequest("T01", 4, TableStatus.ACTIVE);
-        ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
-                201,
-                "Table successfully created."
-        );
+        String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));
+        UserDomain user = new UserDomain(1L, "TestEmail2@gmail.com", "Test Name", hashedPassword, UserRole.EMPLOYEE);
 
-        // Act
-        ResponseEntity<?> response = controller.createTable(request);
+        String request = """
+        {
+            "tableNumber": "T01",
+            "capacity": 4,
+            "status": "%s"
+        }
+        """.formatted(TableStatus.ACTIVE);
 
-        // Assert
-        assertEquals(expected, response);
+        // Act & Assert
+        mockMvc.perform(post("/apiv1/tables")
+                        .with(jwt().jwt(token ->
+                                token.subject(user.getId().toString()))
+                                        .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content(request))
+                .andExpect(status().isCreated());
     }
 
     @Test
-    void updateTable() {
+    void updateTable() throws Exception {
         // Arrange
-        UpdateTableRequest request = new UpdateTableRequest("S01", "T02",4, TableStatus.INACTIVE);
-        ResponseEntity<?> expected = ResponseEntityCreator.returnResponseEntity(
-                200,
-                "Table successfully updated."
-        );
+        String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));
+        UserDomain user = new UserDomain(1L, "TestEmail2@gmail.com", "Test Name", hashedPassword, UserRole.EMPLOYEE);
 
-        // Act
-        ResponseEntity<?> response = controller.updateTable(request);
+        String request = """
+        {
+            "oldTableNumber": "S01",
+            "newTableNumber": "T02",
+            "capacity": 4,
+            "status": "%s"
+        }
+        """.formatted(TableStatus.ACTIVE);
 
-        // Assert
-        assertEquals(expected, response);
+        // Act & Assert
+        mockMvc.perform(put("/apiv1/tables")
+                        .with(jwt().jwt(token ->
+                                        token.subject(user.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content(request))
+                .andExpect(status().isOk());
     }
 
     @Test
