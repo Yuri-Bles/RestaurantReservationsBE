@@ -1,4 +1,4 @@
-package nl.fontys.restaurantreservations.integration.seeders;
+package nl.fontys.restaurantreservations.other.seeders;
 
 import nl.fontys.restaurantreservations.bll.enums.TableStatus;
 import nl.fontys.restaurantreservations.dal.entities.TableEntity;
