@@ -12,9 +12,11 @@ import org.springframework.stereotype.Component;
 public class Seeder implements CommandLineRunner {
 
     private final JPAUserRepository userRepository;
+
     private final UserSeeder userSeeder;
 
     private final JPATableRepository tableRepository;
+
     private final TableSeeder tableSeeder;
 
     public Seeder(

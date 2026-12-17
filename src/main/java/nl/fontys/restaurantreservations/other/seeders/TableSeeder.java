@@ -11,7 +11,7 @@ import java.util.List;
 @Component
 public class TableSeeder {
 
-    JPATableRepository repo;
+    private final JPATableRepository repo;
 
     public TableSeeder(JPATableRepository repo) {
         this.repo = repo;

@@ -12,9 +12,9 @@ import java.util.List;
 @Component
 public class UserSeeder {
 
-    JPAUserRepository repo;
+    private final JPAUserRepository repo;
 
-    PasswordService ps = new PasswordService();
+    private final PasswordService ps = new PasswordService();
 
     public UserSeeder(JPAUserRepository repo) {
         this.repo = repo;
