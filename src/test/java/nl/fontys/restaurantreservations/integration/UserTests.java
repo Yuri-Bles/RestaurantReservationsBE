@@ -1,10 +1,10 @@
-package nl.fontys.restaurantreservations.integration.tests;
+package nl.fontys.restaurantreservations.integration;
 
 import jakarta.transaction.Transactional;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.dal.interfaces.jpa.JPAUserRepository;
-import nl.fontys.restaurantreservations.integration.seeders.UserSeeder;
+import nl.fontys.restaurantreservations.other.seeders.UserSeeder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;

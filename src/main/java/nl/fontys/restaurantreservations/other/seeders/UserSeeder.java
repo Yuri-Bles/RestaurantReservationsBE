@@ -1,4 +1,4 @@
-package nl.fontys.restaurantreservations.integration.seeders;
+package nl.fontys.restaurantreservations.other.seeders;
 
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.PasswordService;
@@ -12,9 +12,9 @@ import java.util.List;
 @Component
 public class UserSeeder {
 
-    JPAUserRepository repo;
+    private final JPAUserRepository repo;
 
-    PasswordService ps = new PasswordService();
+    private final PasswordService ps = new PasswordService();
 
     public UserSeeder(JPAUserRepository repo) {
         this.repo = repo;

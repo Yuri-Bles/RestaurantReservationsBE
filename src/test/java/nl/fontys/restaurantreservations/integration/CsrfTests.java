@@ -1,4 +1,4 @@
-package nl.fontys.restaurantreservations.integration.tests;
+package nl.fontys.restaurantreservations.integration;
 
 import jakarta.transaction.Transactional;
 import nl.fontys.restaurantreservations.bll.domains.UserDomain;
