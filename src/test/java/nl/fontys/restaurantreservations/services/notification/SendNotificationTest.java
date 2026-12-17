@@ -2,7 +2,6 @@ package nl.fontys.restaurantreservations.services.notification;
 
 import nl.fontys.restaurantreservations.api.mappers.NotificationDomainDTOMapper;
 import nl.fontys.restaurantreservations.bll.domains.NotificationDomain;
-import nl.fontys.restaurantreservations.bll.domains.TableDomain;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.bll.services.NotificationService;
 import nl.fontys.restaurantreservations.dal.repositories.NotificationRepositoryImpl;
