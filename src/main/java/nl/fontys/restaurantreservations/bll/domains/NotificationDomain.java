@@ -38,7 +38,15 @@ public class NotificationDomain {
         this.createdAt = createdAt;
     }
 
-    public NotificationDomain(Long id, Long senderId, String senderName, Long recipientId, UserRole recipientRole, String message, LocalDateTime createdAt) {
+    public NotificationDomain(
+            Long id,
+            Long senderId,
+            String senderName,
+            Long recipientId,
+            UserRole recipientRole,
+            String message,
+            LocalDateTime createdAt
+    ) {
         this.id = id;
         this.senderId = senderId;
         this.senderName = senderName;
