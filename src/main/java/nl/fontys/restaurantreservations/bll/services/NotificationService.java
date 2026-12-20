@@ -9,6 +9,7 @@ import nl.fontys.restaurantreservations.dal.interfaces.repo.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class NotificationService
@@ -34,5 +35,12 @@ public class NotificationService
         repoDomain.setSenderName(sender.getName());
 
         return repoDomain;
+    }
+
+    public List<NotificationDomain> getAllNotificationsByUserId(Long userId) {
+        UserDomain sender = userRepository.findById(userId).orElseThrow(() ->
+                new InvalidCredentialsException("Id is incorrect."));
+
+        return repo.getAllByRecipientRole(sender.getRole());
     }
 }
