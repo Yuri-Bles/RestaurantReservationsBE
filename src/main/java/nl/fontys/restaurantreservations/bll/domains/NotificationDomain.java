@@ -10,6 +10,8 @@ public class NotificationDomain {
 
     private Long senderId;
 
+    private String senderName;
+
     private Long recipientId;
 
     private UserRole recipientRole;
@@ -36,6 +38,26 @@ public class NotificationDomain {
         this.createdAt = createdAt;
     }
 
+    public NotificationDomain(Long id, Long senderId, String senderName, Long recipientId, UserRole recipientRole, String message, LocalDateTime createdAt) {
+        this.id = id;
+        this.senderId = senderId;
+        this.senderName = senderName;
+        this.recipientId = recipientId;
+        this.recipientRole = recipientRole;
+        this.message = message;
+        this.createdAt = createdAt;
+    }
+
+    public NotificationDomain(Long senderId, String senderName, Long recipientId, UserRole recipientRole, String message, LocalDateTime createdAt) {
+        this.id = null;
+        this.senderId = senderId;
+        this.senderName = senderName;
+        this.recipientId = recipientId;
+        this.recipientRole = recipientRole;
+        this.message = message;
+        this.createdAt = createdAt;
+    }
+
     //Getters
     public Long getId() {
         return id;
@@ -43,6 +65,10 @@ public class NotificationDomain {
 
     public Long getSenderId() {
         return senderId;
+    }
+
+    public String getSenderName() {
+        return senderName;
     }
 
     public Long getRecipientId() {
@@ -64,6 +90,10 @@ public class NotificationDomain {
     //Setters
     public void setSenderId(Long senderId) {
         this.senderId = senderId;
+    }
+
+    public void setSenderName(String senderName) {
+        this.senderName = senderName;
     }
 
     public void setRecipientId(Long recipientId) {
