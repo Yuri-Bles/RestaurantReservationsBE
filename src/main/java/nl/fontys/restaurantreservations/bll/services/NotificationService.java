@@ -41,6 +41,11 @@ public class NotificationService
         UserDomain sender = userRepository.findById(userId).orElseThrow(() ->
                 new InvalidCredentialsException("Id is incorrect."));
 
-        return repo.getAllByRecipientRole(sender.getRole());
+        List<NotificationDomain> domains = repo.getAllByRecipientRole(sender.getRole());
+        for (NotificationDomain domain : domains) {
+            domain.setSenderName(sender.getName());
+        }
+
+        return domains;
     }
 }

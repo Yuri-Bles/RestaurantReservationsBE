@@ -31,7 +31,7 @@ public class NotificationController
         return mapper.toDTO(domain);
     }
 
-    @GetMapping("/{:userId}")
+    @GetMapping("/{userId}")
     public List<NotificationDTO> getAllNotificationsByUserId(@PathVariable Long userId) {
         List<NotificationDomain> domains = service.getAllNotificationsByUserId(userId);
         return mapper.listToDTO(domains);
