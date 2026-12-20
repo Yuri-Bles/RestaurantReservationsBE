@@ -22,8 +22,8 @@ public class NotificationController
         this.service = service;
     }
 
-    @MessageMapping
-    @SendTo("/topic/notifications")
+    @MessageMapping("/notifications")
+    @SendTo("/topic/notifications/employees")
     public NotificationDTO sendNotification(@Valid SendNotificationRequest request) {
         NotificationDomain domain = service.sendNotification(request.senderId(), null, request.recipientRole(), request.message());
         return mapper.toDTO(domain);

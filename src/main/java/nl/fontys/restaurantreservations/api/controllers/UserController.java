@@ -38,7 +38,7 @@ public class UserController {
     @PostMapping // Default url, will make customer
     public ResponseEntity<ApiMessage> createUser(@Valid @RequestBody CreateUserRequest request)
     {
-        UserDTO dto = new UserDTO(request.email(), request.name(), request.password(), UserRole.CUSTOMER);
+        UserDTO dto = new UserDTO(null, request.email(), request.name(), request.password(), UserRole.CUSTOMER);
         UserDomain domain = mapper.toDomain(dto);
         return userService.createUser(domain);
     }
@@ -46,7 +46,7 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<ApiMessage> login(@Valid @RequestBody LoginRequest request)
     {
-        UserDTO dto = new UserDTO(request.email(), null, request.password(), null);
+        UserDTO dto = new UserDTO(null, request.email(), null, request.password(), null);
         UserDomain domain = mapper.toDomain(dto);
         return userService.login(domain);
     }

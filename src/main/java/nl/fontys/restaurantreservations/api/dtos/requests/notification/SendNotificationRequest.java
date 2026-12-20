@@ -1,13 +1,14 @@
 package nl.fontys.restaurantreservations.api.dtos.requests.notification;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 
 public record SendNotificationRequest(
-        @NotBlank
+        @NotNull
         Long senderId,
 
-        @NotBlank
+        @NotNull
         UserRole recipientRole,
 
         @NotBlank
