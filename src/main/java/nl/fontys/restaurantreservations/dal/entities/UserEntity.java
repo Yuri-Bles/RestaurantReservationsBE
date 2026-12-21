@@ -24,6 +24,14 @@ public class UserEntity {
 
     }
 
+    public UserEntity(Long id, String email, String name, String password, UserRole role) {
+        this.id = id;
+        this.email = email;
+        this.name = name;
+        this.password = password;
+        this.role = role;
+    }
+
     public UserEntity(String email, String name, String password, UserRole role) {
         this.email = email;
         this.name = name;

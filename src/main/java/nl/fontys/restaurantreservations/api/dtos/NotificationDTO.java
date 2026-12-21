@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 public record NotificationDTO(
         Long id,
         Long senderId,
+        String senderName,
         Long recipientId,
         UserRole recipientRole,
         String message,

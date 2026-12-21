@@ -10,6 +10,8 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/apiv1/notifications")
 public class NotificationController
@@ -22,10 +24,16 @@ public class NotificationController
         this.service = service;
     }
 
-    @MessageMapping
-    @SendTo("/topic/notifications")
+    @MessageMapping("/notifications")
+    @SendTo("/topic/notifications/employees")
     public NotificationDTO sendNotification(@Valid SendNotificationRequest request) {
         NotificationDomain domain = service.sendNotification(request.senderId(), null, request.recipientRole(), request.message());
         return mapper.toDTO(domain);
+    }
+
+    @GetMapping("/{userId}")
+    public List<NotificationDTO> getAllNotificationsByUserId(@PathVariable Long userId) {
+        List<NotificationDomain> domains = service.getAllNotificationsByUserId(userId);
+        return mapper.listToDTO(domains);
     }
 }

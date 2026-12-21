@@ -14,6 +14,7 @@ public class NotificationDomainDTOMapper {
         return new NotificationDomain(
                 dto.id(),
                 dto.senderId(),
+                dto.senderName(),
                 dto.recipientId(),
                 dto.recipientRole(),
                 dto.message(),
@@ -34,6 +35,7 @@ public class NotificationDomainDTOMapper {
         return new NotificationDTO(
                 domain.getId(),
                 domain.getSenderId(),
+                domain.getSenderName(),
                 domain.getRecipientId(),
                 domain.getRecipientRole(),
                 domain.getMessage(),

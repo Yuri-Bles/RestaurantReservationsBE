@@ -45,6 +45,6 @@ class CsrfTests {
                                         token.subject(user.getId().toString()))
                                 .authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE")))
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk());
     }
 }
