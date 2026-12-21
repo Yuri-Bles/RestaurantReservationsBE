@@ -23,14 +23,14 @@ public class NotificationSeeder {
 
         LocalDateTime now = LocalDateTime.now();
 
-        entities.add(new NotificationEntity(1L, 2L, 3L, null, "Notification", now));
-        entities.add(new NotificationEntity(2L, 19L, 7L, null, "Notification", now));
-        entities.add(new NotificationEntity(3L, 24L, 12L, null, "Notification", now));
-        entities.add(new NotificationEntity(4L, 753L, 33L, null, "Notification", now));
-        entities.add(new NotificationEntity(5L, 33L, null, UserRole.EMPLOYEE, "Notification", now));
-        entities.add(new NotificationEntity(6L, 5L, null, UserRole.EMPLOYEE, "Notification", now));
-        entities.add(new NotificationEntity(7L, 11L, null, UserRole.CUSTOMER, "Notification", now));
-        entities.add(new NotificationEntity(8L, 12L, null, UserRole.ADMIN, "Notification", now));
+        entities.add(new NotificationEntity(2L, 3L, null, "Notification", now));
+        entities.add(new NotificationEntity(9L, 7L, null, "Notification", now));
+        entities.add(new NotificationEntity(24L, 12L, null, "Notification", now));
+        entities.add(new NotificationEntity(753L, 33L, null, "Notification", now));
+        entities.add(new NotificationEntity(33L, null, UserRole.EMPLOYEE, "Notification", now));
+        entities.add(new NotificationEntity(5L, null, UserRole.EMPLOYEE, "Notification", now));
+        entities.add(new NotificationEntity(11L, null, UserRole.CUSTOMER, "Notification", now));
+        entities.add(new NotificationEntity(12L, null, UserRole.ADMIN, "Notification", now));
 
         for (NotificationEntity entity : entities) {
             repo.save(entity);

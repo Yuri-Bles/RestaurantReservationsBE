@@ -5,7 +5,6 @@ import nl.fontys.restaurantreservations.bll.domains.UserDomain;
 import nl.fontys.restaurantreservations.bll.enums.TableStatus;
 import nl.fontys.restaurantreservations.bll.enums.UserRole;
 import nl.fontys.restaurantreservations.dal.interfaces.jpa.JPATableRepository;
-import nl.fontys.restaurantreservations.other.seeders.TableSeeder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
@@ -33,15 +32,11 @@ class TableTests
     @Autowired
     private JPATableRepository repo;
 
-    @Autowired
-    private TableSeeder seeder;
-
     private static final int BCRYPT_COST = 12;
     private UserDomain user;
 
     @BeforeEach
     void setUp() {
-        seeder.seed();
         repo.flush();
 
         String hashedPassword = BCrypt.hashpw("TestPassword", BCrypt.gensalt(BCRYPT_COST));

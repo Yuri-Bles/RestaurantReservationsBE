@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("e2e")
+@Profile({"e2e", "test"})
 public class Seeder implements CommandLineRunner {
 
     private final JPAUserRepository userRepository;
