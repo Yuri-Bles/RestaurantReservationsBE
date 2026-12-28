@@ -11,6 +11,7 @@ import java.util.List;
 public class UserDomainDTOMapper {
     public UserDomain toDomain(UserDTO dto) {
         return new UserDomain(
+                dto.id(),
                 dto.email(),
                 dto.name(),
                 dto.password(),
@@ -29,6 +30,7 @@ public class UserDomainDTOMapper {
 
     public UserDTO toDTO(UserDomain domain) {
         return new UserDTO(
+                domain.getId(),
                 domain.getEmail(),
                 domain.getName(),
                 domain.getPassword(),
